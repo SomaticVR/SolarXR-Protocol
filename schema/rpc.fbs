@@ -95,7 +95,8 @@ union RpcMessage {
     IgnoreTrackingChecklistStepRequest,
     StartUserHeightCalibration,
     CancelUserHeightCalibration,
-    UserHeightRecordingStatusResponse
+    UserHeightRecordingStatusResponse,
+    ChangeUserHeightRequest
 }
 
 table RpcMessageHeader {
@@ -1069,4 +1070,13 @@ enum UserHeightCalibrationStatus: uint8 {
 table UserHeightRecordingStatusResponse {
     hmdHeight: float;
     status: UserHeightCalibrationStatus;
+}
+
+table ChangeUserHeightRequest {
+    /// Target floor-to-HMD height in meters.
+    eye_height: float;
+
+    /// Restore default proportions when true.
+    /// Otherwise, scale the existing proportions.
+    reset_to_defaults: bool = false;
 }
