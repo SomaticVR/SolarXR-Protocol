@@ -488,6 +488,9 @@ struct CancelUserHeightCalibrationBuilder;
 struct UserHeightRecordingStatusResponse;
 struct UserHeightRecordingStatusResponseBuilder;
 
+struct ChangeUserHeightRequest;
+struct ChangeUserHeightRequestBuilder;
+
 }  // namespace rpc
 
 namespace pub_sub {
@@ -1377,11 +1380,12 @@ enum class RpcMessage : uint8_t {
   StartUserHeightCalibration = 76,
   CancelUserHeightCalibration = 77,
   UserHeightRecordingStatusResponse = 78,
+  ChangeUserHeightRequest = 79,
   MIN = NONE,
-  MAX = UserHeightRecordingStatusResponse
+  MAX = ChangeUserHeightRequest
 };
 
-inline const RpcMessage (&EnumValuesRpcMessage())[79] {
+inline const RpcMessage (&EnumValuesRpcMessage())[80] {
   static const RpcMessage values[] = {
     RpcMessage::NONE,
     RpcMessage::HeartbeatRequest,
@@ -1461,13 +1465,14 @@ inline const RpcMessage (&EnumValuesRpcMessage())[79] {
     RpcMessage::IgnoreTrackingChecklistStepRequest,
     RpcMessage::StartUserHeightCalibration,
     RpcMessage::CancelUserHeightCalibration,
-    RpcMessage::UserHeightRecordingStatusResponse
+    RpcMessage::UserHeightRecordingStatusResponse,
+    RpcMessage::ChangeUserHeightRequest
   };
   return values;
 }
 
 inline const char * const *EnumNamesRpcMessage() {
-  static const char * const names[80] = {
+  static const char * const names[81] = {
     "NONE",
     "HeartbeatRequest",
     "HeartbeatResponse",
@@ -1547,13 +1552,14 @@ inline const char * const *EnumNamesRpcMessage() {
     "StartUserHeightCalibration",
     "CancelUserHeightCalibration",
     "UserHeightRecordingStatusResponse",
+    "ChangeUserHeightRequest",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameRpcMessage(RpcMessage e) {
-  if (flatbuffers::IsOutRange(e, RpcMessage::NONE, RpcMessage::UserHeightRecordingStatusResponse)) return "";
+  if (flatbuffers::IsOutRange(e, RpcMessage::NONE, RpcMessage::ChangeUserHeightRequest)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesRpcMessage()[index];
 }
@@ -1872,6 +1878,10 @@ template<> struct RpcMessageTraits<solarxr_protocol::rpc::CancelUserHeightCalibr
 
 template<> struct RpcMessageTraits<solarxr_protocol::rpc::UserHeightRecordingStatusResponse> {
   static const RpcMessage enum_value = RpcMessage::UserHeightRecordingStatusResponse;
+};
+
+template<> struct RpcMessageTraits<solarxr_protocol::rpc::ChangeUserHeightRequest> {
+  static const RpcMessage enum_value = RpcMessage::ChangeUserHeightRequest;
 };
 
 bool VerifyRpcMessage(flatbuffers::Verifier &verifier, const void *obj, RpcMessage type);
@@ -6066,6 +6076,9 @@ struct RpcMessageHeader FLATBUFFERS_FINAL_CLASS : private flatbuffers::Table {
   const solarxr_protocol::rpc::UserHeightRecordingStatusResponse *message_as_UserHeightRecordingStatusResponse() const {
     return message_type() == solarxr_protocol::rpc::RpcMessage::UserHeightRecordingStatusResponse ? static_cast<const solarxr_protocol::rpc::UserHeightRecordingStatusResponse *>(message()) : nullptr;
   }
+  const solarxr_protocol::rpc::ChangeUserHeightRequest *message_as_ChangeUserHeightRequest() const {
+    return message_type() == solarxr_protocol::rpc::RpcMessage::ChangeUserHeightRequest ? static_cast<const solarxr_protocol::rpc::ChangeUserHeightRequest *>(message()) : nullptr;
+  }
   bool Verify(flatbuffers::Verifier &verifier) const {
     return VerifyTableStart(verifier) &&
            VerifyField<solarxr_protocol::datatypes::TransactionId>(verifier, VT_TX_ID, 4) &&
@@ -6386,6 +6399,10 @@ template<> inline const solarxr_protocol::rpc::CancelUserHeightCalibration *RpcM
 
 template<> inline const solarxr_protocol::rpc::UserHeightRecordingStatusResponse *RpcMessageHeader::message_as<solarxr_protocol::rpc::UserHeightRecordingStatusResponse>() const {
   return message_as_UserHeightRecordingStatusResponse();
+}
+
+template<> inline const solarxr_protocol::rpc::ChangeUserHeightRequest *RpcMessageHeader::message_as<solarxr_protocol::rpc::ChangeUserHeightRequest>() const {
+  return message_as_ChangeUserHeightRequest();
 }
 
 struct RpcMessageHeaderBuilder {
@@ -13420,6 +13437,60 @@ inline flatbuffers::Offset<UserHeightRecordingStatusResponse> CreateUserHeightRe
   return builder_.Finish();
 }
 
+struct ChangeUserHeightRequest FLATBUFFERS_FINAL_CLASS : private flatbuffers::Table {
+  typedef ChangeUserHeightRequestBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_EYE_HEIGHT = 4,
+    VT_RESET_TO_DEFAULTS = 6
+  };
+  /// Target floor-to-HMD height in meters.
+  float eye_height() const {
+    return GetField<float>(VT_EYE_HEIGHT, 0.0f);
+  }
+  /// Restore default proportions when true.
+  /// Otherwise, scale the existing proportions.
+  bool reset_to_defaults() const {
+    return GetField<uint8_t>(VT_RESET_TO_DEFAULTS, 0) != 0;
+  }
+  bool Verify(flatbuffers::Verifier &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<float>(verifier, VT_EYE_HEIGHT, 4) &&
+           VerifyField<uint8_t>(verifier, VT_RESET_TO_DEFAULTS, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct ChangeUserHeightRequestBuilder {
+  typedef ChangeUserHeightRequest Table;
+  flatbuffers::FlatBufferBuilder &fbb_;
+  flatbuffers::uoffset_t start_;
+  void add_eye_height(float eye_height) {
+    fbb_.AddElement<float>(ChangeUserHeightRequest::VT_EYE_HEIGHT, eye_height, 0.0f);
+  }
+  void add_reset_to_defaults(bool reset_to_defaults) {
+    fbb_.AddElement<uint8_t>(ChangeUserHeightRequest::VT_RESET_TO_DEFAULTS, static_cast<uint8_t>(reset_to_defaults), 0);
+  }
+  explicit ChangeUserHeightRequestBuilder(flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  flatbuffers::Offset<ChangeUserHeightRequest> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = flatbuffers::Offset<ChangeUserHeightRequest>(end);
+    return o;
+  }
+};
+
+inline flatbuffers::Offset<ChangeUserHeightRequest> CreateChangeUserHeightRequest(
+    flatbuffers::FlatBufferBuilder &_fbb,
+    float eye_height = 0.0f,
+    bool reset_to_defaults = false) {
+  ChangeUserHeightRequestBuilder builder_(_fbb);
+  builder_.add_eye_height(eye_height);
+  builder_.add_reset_to_defaults(reset_to_defaults);
+  return builder_.Finish();
+}
+
 }  // namespace rpc
 
 namespace pub_sub {
@@ -14463,6 +14534,10 @@ inline bool VerifyRpcMessage(flatbuffers::Verifier &verifier, const void *obj, R
     }
     case RpcMessage::UserHeightRecordingStatusResponse: {
       auto ptr = reinterpret_cast<const solarxr_protocol::rpc::UserHeightRecordingStatusResponse *>(obj);
+      return verifier.VerifyTable(ptr);
+    }
+    case RpcMessage::ChangeUserHeightRequest: {
+      auto ptr = reinterpret_cast<const solarxr_protocol::rpc::ChangeUserHeightRequest *>(obj);
       return verifier.VerifyTable(ptr);
     }
     default: return true;
